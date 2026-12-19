@@ -22,7 +22,7 @@ npm -v
 
 ## B) Quick Start (One-Command Deploy)
 
-This installs Node.js (if missing), logs in to Cloudflare, creates the `speakup-db` D1 database, fills in `wrangler.toml`, initializes tables, builds, creates the **Pages** project, prompts for secrets, redeploys, and prints a PASS/FAIL health summary.
+This installs Node.js (if missing), logs in to Cloudflare, creates the `hilodude` D1 database, fills in `wrangler.toml`, initializes tables, builds, creates the **Pages** project, prompts for secrets, redeploys, and prints a PASS/FAIL health summary.
 
 **Windows (PowerShell):**
 ```powershell

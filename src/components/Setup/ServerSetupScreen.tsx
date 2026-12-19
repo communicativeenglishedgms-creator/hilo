@@ -14,7 +14,7 @@ export function ServerSetupScreen({ health, onRetry }: Props) {
     {
       label: 'D1 database binding (DB)',
       ok: health.dbBound,
-      fix: 'Cloudflare Dashboard → Pages → speakup → Settings → Bindings → Add D1 database named DB pointing to speakup-db.',
+      fix: 'Cloudflare Dashboard → Pages → speakup → Settings → Bindings → Add D1 database named DB pointing to hilodude.',
       icon: Database,
     },
     {
@@ -99,7 +99,7 @@ export function ServerSetupScreen({ health, onRetry }: Props) {
         <div className="rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 p-4 text-xs sm:text-sm text-slate-700 dark:text-slate-300 space-y-1.5">
           <p className="font-bold text-slate-900 dark:text-white">Quick fix steps:</p>
           <ol className="list-decimal list-inside space-y-1">
-            <li>Add the D1 binding named <code className="font-mono font-semibold">DB</code> pointing to <code className="font-mono">speakup-db</code>.</li>
+            <li>Add the D1 binding named <code className="font-mono font-semibold">DB</code> pointing to <code className="font-mono">hilodude</code>.</li>
             <li>Add the missing secrets in Cloudflare Pages → Settings → Environment variables (or run <code className="font-mono">npm run setup</code>).</li>
             <li>Click <strong>Retry deployment</strong> in Cloudflare Pages so the new binding and secrets take effect.</li>
           </ol>

@@ -5,7 +5,7 @@ import readline from 'node:readline';
 import { spawnSync } from 'node:child_process';
 
 const PROJECT_NAME = 'speakup';
-const DB_NAME = 'speakup-db';
+const DB_NAME = 'hilodude';
 const PLACEHOLDER_ID = 'REPLACE_WITH_YOUR_D1_DATABASE_ID';
 const WRANGLER_PATH = path.resolve(process.cwd(), 'wrangler.toml');
 const SCHEMA_PATH = path.resolve(process.cwd(), 'schema.sql');

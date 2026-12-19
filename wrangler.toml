@@ -1,17 +1,9 @@
-# Cloudflare Pages configuration (NOT Workers).
-# Do NOT add "main =", "[assets]", or "[site]" here.
-# Secrets (GEMINI_API_KEY, AUTH_SECRET, ADMIN_PASSCODE) are NEVER stored in this file.
-# Set secrets via Cloudflare Pages Dashboard or:
-#   npx wrangler pages secret put GEMINI_API_KEY --project-name=speakup
-#   npx wrangler pages secret put AUTH_SECRET --project-name=speakup
-#   npx wrangler pages secret put ADMIN_PASSCODE --project-name=speakup
-
-name = "speakup"
+name = "hilodude-app"
 pages_build_output_dir = "./dist"
 compatibility_date = "2026-01-01"
 compatibility_flags = ["nodejs_compat"]
 
 [[d1_databases]]
 binding = "DB"
-database_name = "speakup-db"
-database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+database_name = "hilodude"
+database_id = "a243ec01-34fd-442e-8614-44c79689f959"
