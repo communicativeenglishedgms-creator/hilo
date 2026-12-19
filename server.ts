@@ -268,9 +268,52 @@ async function startServer() {
   const isSecureReq = (req: Request) =>
     req.secure || req.headers['x-forwarded-proto'] === 'https';
 
+  const listLocalTables = () =>
+    (
+      db
+        .prepare("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name ASC")
+        .all() as Array<{ name: string }>
+    ).map((r) => String(r.name));
+
   // --- Health & Public Settings ---
   app.get('/api/health', (_req, res) => {
-    res.json({ ok: true, db: 'sqlite', geminiConfigured: Boolean(process.env.GEMINI_API_KEY) });
+    let dbReachable = false;
+    let tables: string[] = [];
+    try {
+      tables = listLocalTables();
+      dbReachable = true;
+    } catch {
+      dbReachable = false;
+    }
+    const secrets = {
+      GEMINI_API_KEY: Boolean(process.env.GEMINI_API_KEY),
+      AUTH_SECRET: Boolean(AUTH_SECRET),
+      ADMIN_PASSCODE: Boolean(ADMIN_PASSCODE),
+    };
+    const ok = dbReachable && tables.length > 0 && secrets.GEMINI_API_KEY && secrets.AUTH_SECRET && secrets.ADMIN_PASSCODE;
+    res.json({
+      ok,
+      dbBound: true,
+      dbReachable,
+      tables,
+      secrets,
+      version: '2.0.0',
+    });
+  });
+
+  app.post('/api/admin/init-db', async (req: Request, res: Response) => {
+    const bodyPass = String((req.body as { passcode?: string } | undefined)?.passcode || '');
+    const headerPass = String(req.headers['x-admin-passcode'] || '');
+    const supplied = (bodyPass || headerPass).trim();
+    const validPass = Boolean(ADMIN_PASSCODE && supplied && supplied === ADMIN_PASSCODE);
+    const session = validPass ? null : await getSession(req);
+    if (!validPass && session?.role !== 'admin') {
+      res.status(403).json({ error: 'FORBIDDEN', message: 'Valid ADMIN_PASSCODE required.' });
+      return;
+    }
+    const sql = fs.readFileSync(path.resolve(process.cwd(), 'schema.sql'), 'utf-8');
+    db.exec(sql);
+    res.json({ ok: true, tables: listLocalTables() });
   });
 
   app.get('/api/public-settings', (_req, res) => {

@@ -12,9 +12,22 @@ import { PracticePage } from '@/src/pages/PracticePage';
 import { GrammarFixPage } from '@/src/pages/GrammarFixPage';
 import { ProgressPage } from '@/src/pages/ProgressPage';
 import { AdminPage } from '@/src/pages/AdminPage';
+import { ServerSetupScreen } from '@/src/components/Setup/ServerSetupScreen';
 
 export default function App() {
-  const { authReady, authError, clearAuthError, boot, route, role, user, toasts, dismissToast } = useAppStore();
+  const {
+    authReady,
+    authError,
+    serverSetupIssue,
+    checkServerHealth,
+    clearAuthError,
+    boot,
+    route,
+    role,
+    user,
+    toasts,
+    dismissToast,
+  } = useAppStore();
 
   useEffect(() => {
     void boot();
@@ -33,6 +46,17 @@ export default function App() {
           <p className="text-sm font-semibold text-slate-500">Loading SpeakUp Academy...</p>
         </div>
       </div>
+    );
+  } else if (serverSetupIssue) {
+    view = (
+      <ServerSetupScreen
+        health={serverSetupIssue}
+        onRetry={async () => {
+          const ok = await checkServerHealth();
+          if (ok) await boot();
+          return ok;
+        }}
+      />
     );
   } else if (role === 'admin') {
     view = <AdminPage />;

@@ -1,21 +1,17 @@
-name = "speakup-interview-academy"
-compatibility_date = "2026-01-15"
-pages_build_output_dir = "dist"
+# Cloudflare Pages configuration (NOT Workers).
+# Do NOT add "main =", "[assets]", or "[site]" here.
+# Secrets (GEMINI_API_KEY, AUTH_SECRET, ADMIN_PASSCODE) are NEVER stored in this file.
+# Set secrets via Cloudflare Pages Dashboard or:
+#   npx wrangler pages secret put GEMINI_API_KEY --project-name=speakup
+#   npx wrangler pages secret put AUTH_SECRET --project-name=speakup
+#   npx wrangler pages secret put ADMIN_PASSCODE --project-name=speakup
+
+name = "speakup"
+pages_build_output_dir = "./dist"
+compatibility_date = "2026-01-01"
+compatibility_flags = ["nodejs_compat"]
 
 [[d1_databases]]
 binding = "DB"
 database_name = "speakup-db"
 database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
-
-# Optional: uncomment if you want uploaded custom buddy images in R2 instead of D1
-# [[r2_buckets]]
-# binding = "BUDDY_IMAGES"
-# bucket_name = "speakup-buddy-images"
-
-[vars]
-TEXT_MODEL = "gemini-helium"
-FAST_MODEL = "gemini-3.5-flash-lite"
-# Set these encrypted secrets via CLI (NEVER commit real secrets here):
-#   wrangler pages secret put GEMINI_API_KEY
-#   wrangler pages secret put AUTH_SECRET
-#   wrangler pages secret put ADMIN_PASSCODE

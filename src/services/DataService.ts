@@ -26,6 +26,19 @@ export interface MeResponse {
   settings?: AppSettings;
 }
 
+export interface HealthResponse {
+  ok: boolean;
+  dbBound: boolean;
+  dbReachable: boolean;
+  tables: string[];
+  secrets: {
+    GEMINI_API_KEY: boolean;
+    AUTH_SECRET: boolean;
+    ADMIN_PASSCODE: boolean;
+  };
+  version: string;
+}
+
 export interface AuthContinueResponse {
   ok: boolean;
   token: string;
@@ -194,8 +207,8 @@ if (typeof window !== 'undefined') {
 }
 
 export const DataService = {
-  async health() {
-    return apiFetch<{ ok: boolean; db: string; geminiConfigured: boolean }>('/api/health');
+  async health(): Promise<HealthResponse> {
+    return apiFetch<HealthResponse>('/api/health');
   },
 
   async getPublicSettings(): Promise<AppSettings> {

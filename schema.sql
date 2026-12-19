@@ -1,14 +1,11 @@
--- SpeakUp Interview Academy (v2) - Cloudflare D1 / SQLite Schema
--- Zero demo users. Only real accounts and content tables.
-
 CREATE TABLE IF NOT EXISTS users (
   id TEXT PRIMARY KEY,
-  username_key TEXT NOT NULL UNIQUE,      -- trimmed, lowercased, collapsed spaces
-  display_name TEXT NOT NULL,             -- kept as typed by user
-  pin_hash TEXT NOT NULL,                 -- PBKDF2-SHA256 base64
-  pin_salt TEXT NOT NULL,                 -- random 16-byte salt base64
-  role TEXT NOT NULL DEFAULT 'student',   -- 'student' | 'admin'
-  level TEXT NOT NULL DEFAULT 'college',  -- 'junior' | 'school' | 'college'
+  username_key TEXT NOT NULL UNIQUE,
+  display_name TEXT NOT NULL,
+  pin_hash TEXT NOT NULL,
+  pin_salt TEXT NOT NULL,
+  role TEXT NOT NULL DEFAULT 'student',
+  level TEXT NOT NULL DEFAULT 'college',
   goal TEXT NOT NULL DEFAULT 'IIT',
   buddy_id TEXT NOT NULL DEFAULT 'balu',
   weekly_goal INTEGER NOT NULL DEFAULT 3,
@@ -39,12 +36,12 @@ CREATE TABLE IF NOT EXISTS interviews (
   user_name TEXT NOT NULL,
   level TEXT NOT NULL,
   goal TEXT NOT NULL,
-  topic_type TEXT NOT NULL,               -- 'general' | 'subject' | 'pyq'
+  topic_type TEXT NOT NULL,
   subject TEXT DEFAULT '',
-  judge_id TEXT NOT NULL,                 -- 'judge_male' | 'judge_female' | 'judge_prof'
-  question_limit INTEGER,                 -- 5, 8, 12, or NULL for Unlimited
+  judge_id TEXT NOT NULL,
+  question_limit INTEGER,
   current_index INTEGER NOT NULL DEFAULT 0,
-  status TEXT NOT NULL DEFAULT 'in_progress', -- 'in_progress' | 'completed'
+  status TEXT NOT NULL DEFAULT 'in_progress',
   summary TEXT NOT NULL DEFAULT '',
   camera_notes_json TEXT NOT NULL DEFAULT '[]',
   duration_sec INTEGER NOT NULL DEFAULT 0,
@@ -69,7 +66,7 @@ CREATE TABLE IF NOT EXISTS turns (
   wpm INTEGER NOT NULL DEFAULT 0,
   pause_count INTEGER NOT NULL DEFAULT 0,
   filler_counts_json TEXT NOT NULL DEFAULT '{}',
-  eval_json TEXT DEFAULT '',              -- incremental background evaluation JSON
+  eval_json TEXT DEFAULT '',
   created_at TEXT NOT NULL,
   FOREIGN KEY (interview_id) REFERENCES interviews(id) ON DELETE CASCADE
 );
@@ -111,10 +108,10 @@ CREATE TABLE IF NOT EXISTS quizzes (
   level TEXT NOT NULL DEFAULT 'all',
   topic TEXT NOT NULL DEFAULT 'Grammar',
   due_date TEXT DEFAULT '',
-  audience_type TEXT NOT NULL DEFAULT 'all', -- 'all' | 'level' | 'selected'
+  audience_type TEXT NOT NULL DEFAULT 'all',
   assigned_ids_json TEXT NOT NULL DEFAULT '[]',
   questions_json TEXT NOT NULL DEFAULT '[]',
-  status TEXT NOT NULL DEFAULT 'draft',      -- 'draft' | 'published'
+  status TEXT NOT NULL DEFAULT 'draft',
   created_at TEXT NOT NULL,
   updated_at TEXT NOT NULL
 );
@@ -150,7 +147,7 @@ CREATE TABLE IF NOT EXISTS custom_questions (
 CREATE TABLE IF NOT EXISTS grammar_progress (
   id TEXT PRIMARY KEY,
   user_id TEXT NOT NULL,
-  topic TEXT NOT NULL,                    -- 'tenses'|'articles'|'prepositions'|'subject-verb'|'word choice'|'filler'
+  topic TEXT NOT NULL,
   fixed_count INTEGER NOT NULL DEFAULT 0,
   attempt_count INTEGER NOT NULL DEFAULT 0,
   mastery_pct INTEGER NOT NULL DEFAULT 0,
@@ -193,8 +190,13 @@ CREATE TABLE IF NOT EXISTS ai_cache (
 );
 
 CREATE INDEX IF NOT EXISTS idx_interviews_user ON interviews(user_id, started_at DESC);
+
 CREATE INDEX IF NOT EXISTS idx_turns_interview ON turns(interview_id, turn_index ASC);
+
 CREATE INDEX IF NOT EXISTS idx_reports_user ON reports(user_id, created_at DESC);
+
 CREATE INDEX IF NOT EXISTS idx_attempts_user ON quiz_attempts(user_id, completed_at DESC);
+
 CREATE INDEX IF NOT EXISTS idx_notes_user ON notes(to_user_id, read, created_at DESC);
+
 CREATE INDEX IF NOT EXISTS idx_grammar_user ON grammar_progress(user_id);

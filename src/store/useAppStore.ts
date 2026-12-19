@@ -12,7 +12,7 @@ import type {
   TeacherNote,
   User,
 } from '@/src/types';
-import { clearAuthToken, DataService, getAuthToken, setAuthToken } from '@/src/services/DataService';
+import { clearAuthToken, DataService, getAuthToken, setAuthToken, type HealthResponse } from '@/src/services/DataService';
 import { BADGES } from '@/src/constants/badges';
 import { uid } from '@/src/utils/helpers';
 
@@ -34,6 +34,7 @@ interface AppState {
   authReady: boolean;
   loading: boolean;
   authError: string | null;
+  serverSetupIssue: HealthResponse | null;
   token: string | null;
   route: AppRoute;
   role: 'student' | 'admin' | null;
@@ -57,6 +58,7 @@ interface AppState {
   celebrateBadge: Badge | null;
 
   boot: () => Promise<void>;
+  checkServerHealth: () => Promise<boolean>;
   hydrateMe: (opts?: { preserveCurrentViewOnFail?: boolean }) => Promise<void>;
   applyLoginSuccess: (payload: {
     token: string;
@@ -122,6 +124,7 @@ export const useAppStore = create<AppState>((set, get) => ({
   authReady: false,
   loading: false,
   authError: null,
+  serverSetupIssue: null,
   token: getAuthToken(),
   route: 'login',
   role: null,
@@ -144,10 +147,34 @@ export const useAppStore = create<AppState>((set, get) => ({
   toasts: [],
   celebrateBadge: null,
 
+  async checkServerHealth() {
+    try {
+      const h = await DataService.health();
+      const hasBindingIssue = h.dbBound === false || h.dbReachable === false;
+      const hasSecretIssue =
+        h.secrets &&
+        (!h.secrets.GEMINI_API_KEY || !h.secrets.AUTH_SECRET || !h.secrets.ADMIN_PASSCODE);
+      if (hasBindingIssue || hasSecretIssue) {
+        set({ serverSetupIssue: h });
+        return false;
+      }
+      set({ serverSetupIssue: null });
+      return true;
+    } catch {
+      // Transient network error — don't falsely lock into setup helper
+      return true;
+    }
+  },
+
   async boot() {
     applyThemeDom(get().theme);
     const storedToken = getAuthToken();
     debugLog('boot start', { hasStoredToken: Boolean(storedToken) });
+    const healthy = await get().checkServerHealth();
+    if (!healthy) {
+      set({ authReady: true });
+      return;
+    }
     await get().hydrateMe({ preserveCurrentViewOnFail: false });
     set({ authReady: true });
     debugLog('boot done', { authReady: true, route: get().route, hasUser: Boolean(get().user) });
